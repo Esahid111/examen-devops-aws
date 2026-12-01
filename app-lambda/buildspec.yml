@@ -1,0 +1,16 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - echo "Empaquetando app-lambda (commit ${COMMIT_ID:-desconocido})"
+      - test -f app-lambda/index.mjs
+      - test -f app-lambda/alb-adapter.mjs
+      - ls -la app-lambda
+
+artifacts:
+  base-directory: app-lambda
+  files:
+    - index.mjs
+    - alb-adapter.mjs
+    - package.json
