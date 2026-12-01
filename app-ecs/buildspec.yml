@@ -1,0 +1,32 @@
+version: 0.2
+
+env:
+  variables:
+    ECR_REPO: app-ecs
+
+phases:
+  pre_build:
+    commands:
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REGISTRY=$ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - TAG=$(echo "${COMMIT_ID:-$CODEBUILD_RESOLVED_SOURCE_VERSION}" | cut -c1-7)
+      - test -n "$TAG" || { echo "Sin commit id"; exit 1; }
+      - echo "Tag de la imagen $TAG"
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $REGISTRY
+  build:
+    commands:
+      - |
+        if aws ecr describe-images --repository-name $ECR_REPO --image-ids imageTag=$TAG >/dev/null 2>&1; then
+          echo "La imagen $TAG ya existe en ECR (tags inmutables): se omite build y push"
+        else
+          docker build --build-arg BUILD_ID=$TAG -t $REGISTRY/$ECR_REPO:$TAG ./app-ecs
+          docker push $REGISTRY/$ECR_REPO:$TAG
+        fi
+  post_build:
+    commands:
+      - printf '[{"name":"app-ecs","imageUri":"%s"}]' "$REGISTRY/$ECR_REPO:$TAG" > imagedefinitions.json
+      - cat imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json
