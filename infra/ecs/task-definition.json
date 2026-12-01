@@ -1,0 +1,28 @@
+{
+  "family": "app-ecs",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {"operatingSystemFamily": "LINUX", "cpuArchitecture": "X86_64"},
+  "executionRoleArn": "arn:aws:iam::056126810339:role/examen-ecs-execution-role",
+  "containerDefinitions": [{
+    "name": "app-ecs",
+    "image": "056126810339.dkr.ecr.us-east-2.amazonaws.com/app-ecs:7cca498",
+    "essential": true,
+    "portMappings": [{"containerPort": 3000, "protocol": "tcp"}],
+    "environment": [{"name": "APP_ENV", "value": "dev"}, {"name": "PORT", "value": "3000"}],
+    "healthCheck": {
+      "command": ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""],
+      "interval": 30, "timeout": 5, "retries": 3, "startPeriod": 10
+    },
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/app-ecs",
+        "awslogs-region": "us-east-2",
+        "awslogs-stream-prefix": "ecs"
+      }
+    }
+  }]
+}
