@@ -46,7 +46,7 @@ git push (main) --> GitHub --> CodePipeline (V2, trigger por ruta de archivos)
 ## 2. Decisiones y justificación
 
 ### Repositorio: GitHub + monorepo
-- **Git (GitHub privado) en vez de CodeCommit.** Permite Pull Requests y protección de ramas, necesarios para la estrategia de ramas (`desarrollo` → `qa` → `prod`), y se integra con CodePipeline mediante una conexión (CodeConnections).
+- **Git (GitHub) en vez de CodeCommit.** Permite Pull Requests y protección de ramas, necesarios para la estrategia de ramas (`desarrollo` → `qa` → `prod`), y se integra con CodePipeline mediante una conexión (CodeConnections).
 - **Monorepo** (`app-ecs/`, `app-lambda/`, `infra/`, `docs/`): un solo lugar para revisar y un README único. El costo es que cada pipeline debe dispararse solo con cambios de su carpeta; se resuelve con el filtro de rutas de los pipelines tipo V2 (`app-ecs/**`).
 
 ### Cómputo y red
@@ -110,7 +110,7 @@ REGISTRY=$ACCOUNT_ID.dkr.ecr.us-east-2.amazonaws.com
 ```bash
 git init -b main      # con .gitignore y .gitattributes (eol=lf) ANTES del primer add
 git add . && git commit -m "Estructura inicial"
-gh repo create examen-devops-aws --private --source=. --remote=origin --push
+gh repo create examen-devops-aws --public --source=. --remote=origin --push
 ```
 
 ### 5.2 Red y security groups (VPC por defecto)
