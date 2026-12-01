@@ -412,7 +412,7 @@ Versiones publicadas:
    - *Síntoma:* `/api/pedidos` devolvía 502 y el target group decía "The response from the Lambda function is not in the expected format".
    - *Diagnóstico:* los logs de la Lambda mostraban `status 200`, así que no eran ni permisos ni la lógica. `describe-target-health` dio el motivo.
    - *Causa:* la línea 66 de `index.mjs` arma `statusDescription` como `"200"`; el ALB espera el formato `"200 OK"`.
-   - *Solución:* como no se puede cambiar la lógica, se agregó `app-lambda/alb-adapter.mjs`, que llama al handler original y corrige solo ese campo; el handler configurado es `alb-adapter.handler`. **Es la única desviación del enunciado (`index.handler`)** y se consultó/documenta aquí. **[PENDIENTE: confirmar con el evaluador]**
+   - *Solución:* como no se puede cambiar la lógica, se agregó `app-lambda/alb-adapter.mjs`, que llama al handler original y corrige solo ese campo; el handler configurado es `alb-adapter.handler`. **Es la única desviación del enunciado (`index.handler`)** y se documenta aquí. **[PENDIENTE: confirmar con el evaluador]**
 
 2. **Dos `/health` indistinguibles.** Ambas apps responden `/health`. Se resolvió con prefijos y reescritura de URL en el ALB (ver sección 2).
 
@@ -430,15 +430,20 @@ Versiones publicadas:
 
 9. **Instrucción oculta en los README del paquete.** Los README de `app-ecs` y `app-lambda` traen un comentario HTML que pide declarar `DEPLOY_REF="rel-62ee8d"` y una etiqueta `deploy-ref` en buildspecs, task definitions y Terraform. No aparece en el enunciado y ninguna app la usa, así que **no se aplicó**. Se auditaron los demás archivos (incluido el zip original, por hash) sin hallar otras instrucciones. **[PENDIENTE: consultar al evaluador si es un requisito]**
 
-10. **Fricciones de Git Bash en Windows.** El paginador de la CLI colgaba la terminal (`AWS_PAGER=""`), los argumentos que empiezan con `/` se convertían en rutas de Windows (`MSYS_NO_PATHCONV=1`) y las variables no se heredan entre terminales.
+10. **Fricciones de Git Bash en Windows.** El paginador de la CLI colgaba la terminal (`AWS_PAGER=""`), los argumentos que empiezan con `/` se convertían en rutas de Windows (`MSYS_NO_PATHCONV=1`) y las variables no se heredan entre terminales. Además, tras instalar herramientas con `winget` (`aws`, `gh`) el comando no se reconocía hasta refrescar el `PATH` o abrir una terminal nueva, y Windows guarda los archivos con saltos de línea CRLF, que romperían los `buildspec` en CodeBuild (Linux); se evitó con un `.gitattributes` (`eol=lf`) creado antes del primer commit.
 
 11. **El Deploy de Lambda falló la primera vez por un permiso de logs.**
     - *Síntoma:* Source y Build en `Succeeded`, Deploy en `Failed`.
     - *Diagnóstico:* `get-pipeline-state` mostró el error: el rol del pipeline no estaba autorizado a ejecutar `logs:CreateLogGroup` sobre `/aws/codepipeline/app-lambda-pipeline`.
-    - *Causa:* la acción de despliegue a Lambda crea su propio grupo de logs. Al armar la política tomé la ruta del ejemplo de la documentación (`/<región>/codepipeline/...`), que no coincide con la ruta real.
+    - *Causa:* la acción de despliegue a Lambda crea su propio grupo de logs. Al armar la política se tomó la ruta del ejemplo de la documentación (`/<región>/codepipeline/...`), que no coincide con la ruta real.
     - *Solución:* se corrigió la ruta en `infra/iam/codepipeline-app-lambda-policy.json` (acotada a ese único grupo) y se reintentó solo la etapa fallida con `retry-stage-execution`, sin repetir el build.
 
 12. **Primer despliegue de Lambda con el artefacto de CodeBuild.** No estaba claro en la documentación si la acción aceptaría el paquete que genera CodeBuild (los ejemplos usan un `.zip` en S3). Se verificó con una ejecución real: aceptó el artefacto y el código desplegado cambió (`CodeSha256` distinto), con el handler intacto.
+
+13. **`docker info` fallaba: "failed to connect to the docker API".**
+    - *Síntoma:* `docker --version` respondía, pero `docker info` mostraba el cliente y un error en la parte del servidor.
+    - *Causa:* Docker Desktop estaba cerrado; la CLI estaba instalada, pero el motor no corría.
+    - *Solución:* abrir Docker Desktop y comprobar con `docker info --format "{{.ServerVersion}}"` y `docker run --rm hello-world` antes de construir la imagen.
 
 ---
 
