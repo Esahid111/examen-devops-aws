@@ -4,17 +4,6 @@
 **Región:** `us-east-2` (Ohio)
 **URL pública del ALB:** `http://examen-alb-1314795811.us-east-2.elb.amazonaws.com` (solo HTTP, ver "Opcionales")
 
-> **Estado de la entrega (borrar esta caja al terminar).** Todo lo marcado como **[PENDIENTE]** a lo largo del documento aún no está hecho o verificado.
->
-> | Requisito | Estado |
-> |---|---|
-> | Repositorio y justificación | Hecho |
-> | CodeBuild + pipeline de `app-ecs` | Hecho (build y deploy exitosos) |
-> | CodeBuild + pipeline de `app-lambda` | Hecho (build y deploy exitosos) |
-> | Disparo automático y filtro por carpeta | Hecho en ambos pipelines (ver sección 7) |
-> | ECS Fargate, Lambda, ALB, enrutamiento | Hecho |
-> | Capturas de evidencia | Hecho (sección 9) |
-
 ---
 
 ## 1. Arquitectura
