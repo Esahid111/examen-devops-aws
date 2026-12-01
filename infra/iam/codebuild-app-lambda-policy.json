@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Logs", "Effect": "Allow",
+     "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+     "Resource": ["arn:aws:logs:us-east-2:056126810339:log-group:/codebuild/app-lambda",
+                  "arn:aws:logs:us-east-2:056126810339:log-group:/codebuild/app-lambda:*"]},
+    {"Sid": "Artifacts", "Effect": "Allow",
+     "Action": ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject", "s3:GetBucketLocation"],
+     "Resource": ["arn:aws:s3:::examen-pipeline-artifacts-056126810339", "arn:aws:s3:::examen-pipeline-artifacts-056126810339/*"]}
+  ]
+}

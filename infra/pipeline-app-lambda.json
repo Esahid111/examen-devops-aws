@@ -1,0 +1,38 @@
+{
+  "pipeline": {
+    "name": "app-lambda-pipeline",
+    "roleArn": "arn:aws:iam::056126810339:role/examen-codepipeline-app-lambda-role",
+    "pipelineType": "V2",
+    "artifactStore": {"type": "S3", "location": "examen-pipeline-artifacts-056126810339"},
+    "stages": [
+      {"name": "Source", "actions": [{
+        "name": "Source",
+        "actionTypeId": {"category": "Source", "owner": "AWS", "provider": "CodeStarSourceConnection", "version": "1"},
+        "configuration": {"ConnectionArn": "arn:aws:codeconnections:us-east-2:056126810339:connection/5cd22fa2-f1a9-409b-8082-db69b5d6aaef", "FullRepositoryId": "Esahid111/examen-devops-aws", "BranchName": "main", "OutputArtifactFormat": "CODE_ZIP"},
+        "outputArtifacts": [{"name": "SourceArtifact"}],
+        "namespace": "SourceVariables",
+        "runOrder": 1}]},
+      {"name": "Build", "actions": [{
+        "name": "Build",
+        "actionTypeId": {"category": "Build", "owner": "AWS", "provider": "CodeBuild", "version": "1"},
+        "configuration": {"ProjectName": "app-lambda-build", "EnvironmentVariables": "[{\"name\":\"COMMIT_ID\",\"value\":\"#{SourceVariables.CommitId}\",\"type\":\"PLAINTEXT\"}]"},
+        "inputArtifacts": [{"name": "SourceArtifact"}],
+        "outputArtifacts": [{"name": "BuildArtifact"}],
+        "runOrder": 1}]},
+      {"name": "Deploy", "actions": [{
+        "name": "Deploy",
+        "actionTypeId": {"category": "Deploy", "owner": "AWS", "provider": "Lambda", "version": "1"},
+        "configuration": {"FunctionName": "app-lambda"},
+        "inputArtifacts": [{"name": "BuildArtifact"}],
+        "namespace": "DeployVariables",
+        "runOrder": 1}]}
+    ],
+    "triggers": [{
+      "providerType": "CodeStarSourceConnection",
+      "gitConfiguration": {
+        "sourceActionName": "Source",
+        "push": [{"branches": {"includes": ["main"]}, "filePaths": {"includes": ["app-lambda/**"]}}]
+      }
+    }]
+  }
+}
