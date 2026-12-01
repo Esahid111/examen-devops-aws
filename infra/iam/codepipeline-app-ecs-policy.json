@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Artifacts", "Effect": "Allow",
+     "Action": ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject", "s3:GetBucketVersioning", "s3:GetBucketLocation"],
+     "Resource": ["arn:aws:s3:::examen-pipeline-artifacts-056126810339", "arn:aws:s3:::examen-pipeline-artifacts-056126810339/*"]},
+    {"Sid": "Build", "Effect": "Allow",
+     "Action": ["codebuild:StartBuild", "codebuild:BatchGetBuilds"],
+     "Resource": "arn:aws:codebuild:us-east-2:056126810339:project/app-ecs-build"},
+    {"Sid": "Connection", "Effect": "Allow",
+     "Action": "codeconnections:UseConnection", "Resource": "arn:aws:codeconnections:us-east-2:056126810339:connection/5cd22fa2-f1a9-409b-8082-db69b5d6aaef"},
+    {"Sid": "EcsTaskDefinition", "Effect": "Allow",
+     "Action": ["ecs:DescribeTaskDefinition", "ecs:RegisterTaskDefinition"], "Resource": "*"},
+    {"Sid": "EcsService", "Effect": "Allow",
+     "Action": ["ecs:DescribeServices", "ecs:UpdateService"],
+     "Resource": "arn:aws:ecs:us-east-2:056126810339:service/examen-cluster/app-ecs-svc"},
+    {"Sid": "EcsTag", "Effect": "Allow", "Action": "ecs:TagResource",
+     "Resource": "arn:aws:ecs:us-east-2:056126810339:task-definition/app-ecs:*",
+     "Condition": {"StringEquals": {"ecs:CreateAction": ["RegisterTaskDefinition"]}}},
+    {"Sid": "PassRole", "Effect": "Allow", "Action": "iam:PassRole",
+     "Resource": "arn:aws:iam::056126810339:role/examen-ecs-execution-role",
+     "Condition": {"StringEquals": {"iam:PassedToService": ["ecs.amazonaws.com", "ecs-tasks.amazonaws.com"]}}}
+  ]
+}
