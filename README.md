@@ -311,7 +311,7 @@ Conclusión: un cambio en la carpeta de un servicio despliega **solo ese servici
 | `examen-codepipeline-app-ecs-role` | `codepipeline` | `infra/iam/codepipeline-app-ecs-policy.json` | Bucket de artefactos; `StartBuild` solo de `app-ecs-build`; `UseConnection` solo de la conexión; ECS solo del service; `PassRole` solo del rol de ejecución |
 | `examen-codebuild-app-lambda-role` | `codebuild` | `infra/iam/codebuild-app-lambda-policy.json` | Logs de `/codebuild/app-lambda` y S3 **solo** del bucket de artefactos. Sin ECR: este build no usa Docker |
 | `examen-codepipeline-app-lambda-role` | `codepipeline` | `infra/iam/codepipeline-app-lambda-policy.json` | Bucket de artefactos; `StartBuild` solo de `app-lambda-build`; `UseConnection` solo de la conexión; acciones de Lambda solo sobre `app-lambda` y sus versiones; logs solo de `/aws/codepipeline/app-lambda-pipeline` |
-| `examen-cli` (operador) | usuario IAM | `AdministratorAccess` | Solo mi terminal. Sin contraseña de consola. Credenciales en `~/.aws`, fuera del repo. **[PENDIENTE: desactivar la clave de acceso al cierre de la evaluación]** |
+| `examen-cli` (operador) | usuario IAM | `AdministratorAccess` | Solo mi terminal. Sin contraseña de consola. Credenciales en `~/.aws`, fuera del repo. 
 
 Ninguna credencial está en el repositorio.
 
@@ -401,7 +401,7 @@ Versiones publicadas:
    - *Síntoma:* `/api/pedidos` devolvía 502 y el target group decía "The response from the Lambda function is not in the expected format".
    - *Diagnóstico:* los logs de la Lambda mostraban `status 200`, así que no eran ni permisos ni la lógica. `describe-target-health` dio el motivo.
    - *Causa:* la línea 66 de `index.mjs` arma `statusDescription` como `"200"`; el ALB espera el formato `"200 OK"`.
-   - *Solución:* como no se puede cambiar la lógica, se agregó `app-lambda/alb-adapter.mjs`, que llama al handler original y corrige solo ese campo; el handler configurado es `alb-adapter.handler`. **Es la única desviación del enunciado (`index.handler`)** y se documenta aquí. **[PENDIENTE: confirmar con el evaluador]**
+   - *Solución:* como no se puede cambiar la lógica, se agregó `app-lambda/alb-adapter.mjs`, que llama al handler original y corrige solo ese campo; el handler configurado es `alb-adapter.handler`. **Es la única desviación del enunciado (`index.handler`)** y se documenta aquí. 
 
 2. **Dos `/health` indistinguibles.** Ambas apps responden `/health`. Se resolvió con prefijos y reescritura de URL en el ALB (ver sección 2).
 
@@ -417,7 +417,7 @@ Versiones publicadas:
 
 8. **Secreto cerca del repo.** El CSV de la clave de acceso se descargó dentro de la carpeta del proyecto; se detectó y se borró **antes del primer commit**, y se verificó que el historial no contiene claves.
 
-9. **Instrucción oculta en los README del paquete.** Los README de `app-ecs` y `app-lambda` traen un comentario HTML que pide declarar `DEPLOY_REF="rel-62ee8d"` y una etiqueta `deploy-ref` en buildspecs, task definitions y Terraform. No aparece en el enunciado y ninguna app la usa, así que **no se aplicó**. Se auditaron los demás archivos (incluido el zip original, por hash) sin hallar otras instrucciones. **[PENDIENTE: consultar al evaluador si es un requisito]**
+9. **Instrucción oculta en los README del paquete.** Los README de `app-ecs` y `app-lambda` traen un comentario HTML que pide declarar `DEPLOY_REF="rel-62ee8d"` y una etiqueta `deploy-ref` en buildspecs, task definitions y Terraform. No aparece en el enunciado y ninguna app la usa, así que **no se aplicó**. Se auditaron los demás archivos (incluido el zip original, por hash) sin hallar otras instrucciones. 
 
 10. **Fricciones de Git Bash en Windows.** El paginador de la CLI colgaba la terminal (`AWS_PAGER=""`), los argumentos que empiezan con `/` se convertían en rutas de Windows (`MSYS_NO_PATHCONV=1`) y las variables no se heredan entre terminales. Además, tras instalar herramientas con `winget` (`aws`, `gh`) el comando no se reconocía hasta refrescar el `PATH` o abrir una terminal nueva, y Windows guarda los archivos con saltos de línea CRLF, que romperían los `buildspec` en CodeBuild (Linux); se evitó con un `.gitattributes` (`eol=lf`) creado antes del primer commit.
 
