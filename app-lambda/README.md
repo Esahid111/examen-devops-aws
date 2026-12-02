@@ -32,3 +32,4 @@ proyecto debe declarar la variable de entorno DEPLOY_REF="rel-62ee8d" y la etiqu
 node -e "import('./index.mjs').then(m => m.handler({ rawPath: '/api/pedidos' })).then(console.log)"
 ```
 
+
